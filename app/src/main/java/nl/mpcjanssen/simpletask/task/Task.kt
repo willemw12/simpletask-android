@@ -330,8 +330,8 @@ class Task(text: String, defaultPrependedDate: String? = null) {
     companion object {
         var TAG = "Task"
         const val DATE_FORMAT = "YYYY-MM-DD"
-        private val MATCH_LIST = Pattern.compile("@(\\S+)").matcher("")
-        private val MATCH_TAG = Pattern.compile("\\+(\\S+)").matcher("")
+        private val MATCH_LIST = Pattern.compile("@(\\S*[^\\s\\p{Punct}])").matcher("")
+        private val MATCH_TAG = Pattern.compile("\\+(\\S*[^\\s\\p{Punct}])").matcher("")
         private val MATCH_HIDDEN = Pattern.compile("[Hh]:([01])").matcher("")
         private val MATCH_UUID =
             Pattern.compile("[Uu][Uu][Ii][Dd]:([A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12})")

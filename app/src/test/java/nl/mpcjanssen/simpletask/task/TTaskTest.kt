@@ -117,6 +117,21 @@ class TaskTest : TestCase() {
         )
     }
 
+    fun testTrailingPunctuationExcludedFromTagsAndLists() {
+        // A list/tag marker with punctuation glued directly onto it (no space) is not
+        // a valid list/tag, so it must not be parsed as one - only the clean marker counts.
+        val task1 = "Buy milk @Home, @Home then leave."
+        assertEquals(1, Task(task1).lists!!.size)
+        assertEquals("Home", Task(task1).lists!!.first())
+
+        val task2 = "Buy milk +Work, +Work then leave."
+        assertEquals(1, Task(task2).tags!!.size)
+        assertEquals("Work", Task(task2).tags!!.first())
+
+        assertEquals(null, Task("Buy milk @Home,").lists)
+        assertEquals(null, Task("Buy milk +Work,").tags)
+    }
+
     fun testAlphaParts() {
         val task1 =
             Task("2018-07-01 1234 Task text with some 33-33 random numbers 12345678 @a +b due:2019-01-01 t:2019-01-01 misc:mine")
