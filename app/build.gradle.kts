@@ -47,7 +47,6 @@ android {
         create("cloudless") {
             dimension = "main"
             applicationId = "willemw12.simpletask"
-            manifestPlaceholders["providerFlavour"] = "cloudless"
         }
     }
 

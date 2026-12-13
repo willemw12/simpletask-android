@@ -5,12 +5,13 @@ package nl.mpcjanssen.simpletask.util
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
+import android.content.ClipData
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.AssetManager
 import android.graphics.drawable.ColorDrawable
-import android.net.Uri
+import androidx.core.content.FileProvider
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
@@ -478,9 +479,14 @@ fun shareText(act: Activity, subject: String, text: String) {
             createCachedFile(
                 act, Constants.SHARE_FILE_NAME, text
             )
-            val fileUri =
-                Uri.parse("content://" + CachedFileProvider.AUTHORITY + "/" + Constants.SHARE_FILE_NAME)
+            val fileUri = FileProvider.getUriForFile(
+                act, BuildConfig.APPLICATION_ID + ".provider",
+                File(act.cacheDir, Constants.SHARE_FILE_NAME)
+            )
             shareIntent.putExtra(Intent.EXTRA_STREAM, fileUri)
+            // ClipData carries the read grant through the chooser to the target app
+            shareIntent.clipData = ClipData.newRawUri(null, fileUri)
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (_: Exception) {
             Log.w(TAG, "Failed to create file for sharing")
         }

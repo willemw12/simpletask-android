@@ -3,8 +3,9 @@
  */
 package nl.mpcjanssen.simpletask
 
+import android.content.ClipData
 import android.content.Intent
-import android.net.Uri
+import androidx.core.content.FileProvider
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
@@ -68,8 +69,13 @@ class HistoryScreen : ThemedActionBarActivity() {
         )
         try {
             createCachedDatabase(this, dbFile)
-            val fileUri = Uri.parse("content://" + CachedFileProvider.AUTHORITY + "/" + dbFile.name)
+            val fileUri = FileProvider.getUriForFile(
+                this, BuildConfig.APPLICATION_ID + ".provider", File(cacheDir, dbFile.name)
+            )
             shareIntent.putExtra(Intent.EXTRA_STREAM, fileUri)
+            // ClipData carries the read grant through the chooser to the target app
+            shareIntent.clipData = ClipData.newRawUri(null, fileUri)
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to create file for sharing", e)
         }
