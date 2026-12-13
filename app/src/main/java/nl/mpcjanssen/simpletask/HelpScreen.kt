@@ -68,15 +68,15 @@ class HelpScreen : ThemedActionBarActivity() {
             @Suppress("OverridingDeprecatedMember")
             override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
                 Log.d(TAG, "Loading url: $url")
-                if (url.startsWith("https://www.paypal.com")) {
-                    // Paypal links don't work in the mobile browser so this hack is needed
-                    loadDesktop(view, url)
-                    // Don't store paypal redirects in history
-                    if (history.peek() != "paypal") {
-                        history.push("paypal")
-                    }
-                    return true
-                }
+                // if (url.startsWith("https://www.paypal.com")) {
+                //     // Paypal links don't work in the mobile browser so this hack is needed
+                //     loadDesktop(view, url)
+                //     // Don't store paypal redirects in history
+                //     if (history.peek() != "paypal") {
+                //         history.push("paypal")
+                //     }
+                //     return true
+                // }
                 if (url.startsWith("http://") || url.startsWith("https://")) {
                     view.settings.userAgentString = null
                     openUrl(url)
