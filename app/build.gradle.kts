@@ -7,7 +7,7 @@ plugins {
 
 android {
     // compileSdk { version = release(36) { minorApiLevel = 1 } }
-    compileSdk = 36
+    compileSdk = 37
     flavorDimensions += "main"
     namespace = "nl.mpcjanssen.simpletask"
 
@@ -36,7 +36,7 @@ android {
 
         // minSdk = 23
         minSdk = 29
-        targetSdk = 36
+        targetSdk = 37
 
         applicationId = "willemw12.simpletask"
 

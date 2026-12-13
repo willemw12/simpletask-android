@@ -21,3 +21,4 @@ local.properties
 .kotlin
 /app/build
 /app/cloudless
+/kls_database.db
