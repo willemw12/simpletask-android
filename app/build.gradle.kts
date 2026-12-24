@@ -30,8 +30,8 @@ android {
     }
 
     defaultConfig {
-        versionCode = 1000300
-        versionName = "1.0.3"
+        versionCode = 1000400
+        versionName = "1.0.4"
         buildConfigField("String", "GIT_VERSION", "\"" + androidGitVersion.name() + "\"")
 
         // minSdk = 23
@@ -97,6 +97,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     // androidTestImplementation(libs.androidx.espresso.core)
+    // androidTestImplementation(libs.androidx.test.runner)
 }
 
 allprojects {
