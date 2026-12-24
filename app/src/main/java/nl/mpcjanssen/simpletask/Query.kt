@@ -83,7 +83,7 @@ data class Query(val luaModule: String) {
             return " $prefillLists $prefillTags".trimEnd()
         }
 
-    fun saveInJSON(json: JSONObject = JSONObject()): JSONObject {
+    fun saveInJSON(json: JSONObject = JSONObject(), includeScripts: Boolean = true): JSONObject {
         return json.apply {
             put(INTENT_CONTEXTS_FILTER, join(contexts, "\n"))
             put(INTENT_CONTEXTS_FILTER_NOT, contextsNot)
@@ -99,14 +99,16 @@ data class Query(val luaModule: String) {
             put(INTENT_HIDE_CREATE_DATE_FILTER, hideCreateDate)
             put(INTENT_HIDE_HIDDEN_FILTER, hideHidden)
             put(INTENT_CREATE_AS_THRESHOLD, createIsThreshold)
-            put(INTENT_SCRIPT_FILTER, script)
-            put(INTENT_USE_SCRIPT_FILTER, useScript)
-            put(INTENT_SCRIPT_TEST_TASK_FILTER, scriptTestTask)
+            if (includeScripts) {
+                put(INTENT_SCRIPT_FILTER, script)
+                put(INTENT_USE_SCRIPT_FILTER, useScript)
+                put(INTENT_SCRIPT_TEST_TASK_FILTER, scriptTestTask)
+            }
             put(SearchManager.QUERY, search)
         }
     }
 
-    private fun initFromJSON(json: JSONObject?): Query {
+    private fun initFromJSON(json: JSONObject?, allowScripts: Boolean = true): Query {
         if (json == null) {
             return this
         }
@@ -116,9 +118,19 @@ data class Query(val luaModule: String) {
         val lists = json.optString(INTENT_CONTEXTS_FILTER)
         val sorts = json.optString(INTENT_SORT_ORDER)
 
-        useScript = json.optBoolean(INTENT_USE_SCRIPT_FILTER, false)
-        script = json.optString(INTENT_SCRIPT_FILTER)
-        scriptTestTask = json.optString(INTENT_SCRIPT_TEST_TASK_FILTER)
+        if (allowScripts) {
+            useScript = json.optBoolean(INTENT_USE_SCRIPT_FILTER, false)
+            script = json.optString(INTENT_SCRIPT_FILTER)
+            scriptTestTask = json.optString(INTENT_SCRIPT_TEST_TASK_FILTER)
+        } else {
+            // Filter scripts are only ever accepted from trusted internal sources
+            // (InternalQueryStore handoff ids, app-private preferences).
+            // Anything parsed from an Intent is untrusted: a script would be
+            // executed by the unsandboxed Luaj interpreter in Query.applyFilter().
+            useScript = false
+            script = null
+            scriptTestTask = null
+        }
 
         prioritiesNot = json.optBoolean(INTENT_PRIORITIES_FILTER_NOT)
         projectsNot = json.optBoolean(INTENT_PROJECTS_FILTER_NOT)
@@ -257,8 +269,33 @@ data class Query(val luaModule: String) {
 
     fun saveInIntent(target: Intent?): Intent? {
         return target?.apply {
-            putExtra(INTENT_JSON, json.toString(2))
+            // Never serialize filter scripts into intent extras.
+            // Scripted queries must use saveInIntentTrusted() instead.
+            putExtra(INTENT_JSON, saveInJSON(JSONObject(), includeScripts = false).toString(2))
+            // A stale handoff id would take precedence over the inline JSON on the receiving side.
+            removeExtra(Constants.EXTRA_INTERNAL_QUERY_ID)
         }
+    }
+
+    /**
+     * Save this query for handoff to another component of *this app* via [target].
+     *
+     * If the query carries a user-configured Lua filter script, the full (script-inclusive)
+     * definition is stored in [InternalQueryStore] (app-private storage) and only an opaque,
+     * unguessable id is placed into the intent; [initFromIntent] resolves such ids back to the
+     * trusted definition. The inline (script-free) JSON extras are still written for components
+     * that only need the non-script parts of the query.
+     *
+     * Script-free queries are handed off via plain inline extras ([saveInIntent]).
+     */
+    fun saveInIntentTrusted(target: Intent?): Intent? {
+        target ?: return null
+        saveInIntent(target)
+        if (useScript || !script.isNullOrEmpty()) {
+            val id = InternalQueryStore.store(TodoApplication.app, saveInJSON().toString())
+            target.putExtra(Constants.EXTRA_INTERNAL_QUERY_ID, id)
+        }
+        return target
     }
 
     fun saveInPrefs(prefs: SharedPreferences?) {
@@ -402,9 +439,21 @@ data class Query(val luaModule: String) {
     }
 
     private fun initFromIntent(intent: Intent): Query {
+        // Trusted internal handoff (see InternalQueryStore): only definitions stored there may
+        // carry Lua filter scripts. When a handoff id is presented, it is the *only* source that
+        // is trusted; untrusted extras are ignored entirely.
+        val handoffId = intent.getStringExtra(Constants.EXTRA_INTERNAL_QUERY_ID)
+        if (handoffId != null) {
+            InternalQueryStore.get(TodoApplication.app, handoffId)?.let { storedJson ->
+                initFromJSON(JSONObject(storedJson))
+            }
+            return this
+        }
+
         if (intent.hasExtra(INTENT_JSON)) {
             val jsonFromIntent = intent.getStringExtra(INTENT_JSON)!!
-            initFromJSON(JSONObject(jsonFromIntent))
+            // Untrusted source: parse everything except the script fields.
+            initFromJSON(JSONObject(jsonFromIntent), allowScripts = false)
         } else {
             val projects: String?
             val contexts: String?
@@ -415,8 +464,7 @@ data class Query(val luaModule: String) {
             contexts = intent.getStringExtra(INTENT_CONTEXTS_FILTER)
             val sorts = intent.getStringExtra(INTENT_SORT_ORDER)
 
-            script = intent.getStringExtra(INTENT_SCRIPT_FILTER)
-            scriptTestTask = intent.getStringExtra(INTENT_SCRIPT_TEST_TASK_FILTER)
+            // C1 fix: the legacy (non-JSON) intent path never accepts script fields either.
 
             prioritiesNot = intent.getBooleanExtra(
                 INTENT_PRIORITIES_FILTER_NOT, false

@@ -236,7 +236,7 @@ class FilterActivity : ThemedNoActionBarActivity() {
 
         updateFilterFromFragments()
 
-        mFilter.saveInIntent(target)
+        mFilter.saveInIntentTrusted(target)
         target.putExtra("name", mFilter.proposedName)
 
         return target

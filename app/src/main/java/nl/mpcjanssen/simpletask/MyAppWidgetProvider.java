@@ -29,7 +29,7 @@ public class MyAppWidgetProvider extends AppWidgetProvider {
     private static void putFilterExtras(Intent target, @NonNull SharedPreferences preferences, int widgetId) {
         // Log.d(tag, "putFilter extras  for appwidget " + widgetId);
         Query filter = new Query(preferences, "widget" + widgetId);
-        filter.saveInIntent(target);
+        filter.saveInIntentTrusted(target);
     }
 
     private static RemoteViews updateView(int widgetId, @NonNull Context ctx) {
@@ -104,7 +104,7 @@ public class MyAppWidgetProvider extends AppWidgetProvider {
         appIntent.setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE);
         appIntent.putExtra(Constants.EXTRA_WIDGET_RECONFIGURE, true);
         appIntent.putExtra(Constants.EXTRA_WIDGET_ID, widgetId);
-        filter.getQuery().saveInIntent(appIntent);
+        filter.getQuery().saveInIntentTrusted(appIntent);
         pendingIntent = PendingIntent.getActivity(ctx, FROM_WIDGETS_START + widgetId, appIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         view.setOnClickPendingIntent(R.id.widgetconfig, pendingIntent);
 

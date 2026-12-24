@@ -1083,7 +1083,7 @@ class Simpletask : ThemedNoActionBarActivity() {
 
     fun createFilterShortcut(namedQuery: NamedQuery) {
         val target = Intent(Constants.INTENT_START_FILTER)
-        namedQuery.query.saveInIntent(target)
+        namedQuery.query.saveInIntentTrusted(target)
         createShortcut(this, "simpletaskLauncher", namedQuery.name, R.mipmap.ic_launcher, target)
     }
 
@@ -1123,7 +1123,7 @@ class Simpletask : ThemedNoActionBarActivity() {
 
     fun startFilterActivity() {
         val i = Intent(this, FilterActivity::class.java)
-        TodoApplication.config.mainQuery.saveInIntent(i)
+        TodoApplication.config.mainQuery.saveInIntentTrusted(i)
         startActivity(i)
     }
 
@@ -1310,7 +1310,7 @@ class Simpletask : ThemedNoActionBarActivity() {
                     AdapterView.OnItemClickListener { _, _, position, _ ->
                         queries[position].let {
                             val query = it.second.query
-                            intent = query.saveInIntent(intent)
+                            intent = query.saveInIntentTrusted(intent)
                             TodoApplication.config.mainQuery = query
                             taskAdapter.setFilteredTasks(this@Simpletask, query)
                             runOnUiThread {

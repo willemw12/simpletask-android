@@ -55,7 +55,7 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
     private fun createSelectedIntent(position: Int): Intent {
         val target = Intent()
         val currentFilter = filter
-        currentFilter.saveInIntent(target)
+        currentFilter.saveInIntentTrusted(target)
         target.putExtra(Constants.INTENT_SELECTED_TASK_LINE, position)
         return target
     }

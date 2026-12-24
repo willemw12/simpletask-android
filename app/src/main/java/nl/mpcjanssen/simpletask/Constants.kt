@@ -60,6 +60,12 @@ object Constants {
     const val EXTRA_PREFILL_TEXT = "prefill_text"
     const val EXTRA_TASK_ID = "taskid"
 
+    /**
+     * Opaque id of a query definition stored in [InternalQueryStore].
+     * Only ids produced by [Query.saveInIntentTrusted] may carry Lua filter scripts.
+     */
+    const val EXTRA_INTERNAL_QUERY_ID = "internal_query_id"
+
     // Android OS specific constants
     const val ANDROID_EVENT = "vnd.android.cursor.item/event"
 
