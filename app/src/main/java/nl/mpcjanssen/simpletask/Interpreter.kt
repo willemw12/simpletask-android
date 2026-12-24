@@ -5,13 +5,13 @@ import nl.mpcjanssen.simpletask.task.Task
 import nl.mpcjanssen.simpletask.util.*
 import org.luaj.vm2.*
 import org.luaj.vm2.lib.OneArgFunction
-import org.luaj.vm2.lib.jse.JsePlatform
 import java.util.*
 
 object Interpreter : AbstractInterpreter() {
     const val tag = "LuaInterp"
 
-    private val globals = JsePlatform.standardGlobals()!!
+    // Sandboxed environment: no file IO, no process spawning, no Java interop.
+    private val globals = LuaSandbox.create()
     private val TODOLIB = readAsset(TodoApplication.app.assets, "lua/todolib.lua")
 
     init {
